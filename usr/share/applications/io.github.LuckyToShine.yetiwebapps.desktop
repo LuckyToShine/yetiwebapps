@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=Yeti Web Apps
+Name[es]=Aplicaciones web de Yeti
+GenericName=Web Apps
+GenericName[es]=Aplicaciones web
+Comment=Run websites as if they were apps
+Comment[es]=Ejecutar sitios web como si fueran aplicaciones
+Keywords=web;app;browser;site;
+Keywords[es]=web;aplicación;navegador;sitio;
+Exec=yetiwebapps
+Icon=webapp-manager
+Terminal=false
+Categories=Network;
+StartupNotify=true
+StartupWMClass=yetiwebapps

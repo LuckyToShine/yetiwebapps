@@ -23,7 +23,7 @@ from gi.repository import Gtk, Gdk, Gio, XApp, GdkPixbuf, GLib
 #   3. Local application/library specific imports.
 from common import _async, idle, WebAppManager, download_favicon, ICONS_DIR, BROWSER_TYPE_FIREFOX, BROWSER_TYPE_FIREFOX_FLATPAK, BROWSER_TYPE_ZEN_FLATPAK, BROWSER_TYPE_FIREFOX_SNAP
 
-setproctitle.setproctitle("webapp-manager")
+setproctitle.setproctitle("yetiwebapps")
 
 # i18n
 APP = 'webapp-manager'
@@ -32,6 +32,9 @@ locale.bindtextdomain(APP, LOCALE_DIR)
 gettext.bindtextdomain(APP, LOCALE_DIR)
 gettext.textdomain(APP)
 _ = gettext.gettext
+
+# Bundled public suffix list only: school labs may be offline
+TLD_EXTRACT = tldextract.TLDExtract(suffix_list_urls=())
 
 COL_ICON, COL_NAME, COL_BROWSER, COL_WEBAPP = range(4)
 CATEGORY_ID, CATEGORY_NAME = range(2)
@@ -44,7 +47,7 @@ class MyApplication(Gtk.Application):
         Gtk.Application.__init__(self, application_id=application_id, flags=flags)
         self.connect("activate", self.activate)
 
-        GLib.set_prgname("webapp-manager")
+        GLib.set_prgname("yetiwebapps")
 
     def activate(self, application):
         windows = self.get_windows()
@@ -197,8 +200,14 @@ class WebAppManagerWindow:
 
         browser_model = Gtk.ListStore(object, str)  # BROWSER_OBJ, BROWSER_NAME
         num_browsers = 0
+        seen = set()
         for browser in self.manager.get_supported_browsers():
-            if os.path.exists(browser.test_path):
+            # NixOS has no /usr/bin: look it up in PATH, and list aliases of one binary (chromium-browser) once
+            path = browser.test_path
+            if path.startswith("/usr/bin/"):
+                path = shutil.which(os.path.basename(path)) or path
+            if os.path.exists(path) and os.path.realpath(path) not in seen:
+                seen.add(os.path.realpath(path))
                 browser_model.append([browser, browser.name])
                 num_browsers += 1
         renderer = Gtk.CellRendererText()
@@ -238,13 +247,13 @@ class WebAppManagerWindow:
         dlg = Gtk.AboutDialog()
         dlg.set_transient_for(self.window)
         dlg.set_title(_("About"))
-        dlg.set_program_name(_("Web Apps"))
+        dlg.set_program_name(_("Yeti Web Apps"))
         dlg.set_comments(_("Run websites as if they were apps"))
         dlg.set_license_type(Gtk.License.GPL_3_0)
         dlg.set_version("__DEB_VERSION__")
         dlg.set_icon_name("webapp-manager")
         dlg.set_logo_icon_name("webapp-manager")
-        dlg.set_website("https://www.github.com/linuxmint/webapp-manager")
+        dlg.set_website("https://github.com/LuckyToShine/yetiwebapps")
 
         def close(w, res):
             if res == Gtk.ResponseType.CANCEL or res == Gtk.ResponseType.DELETE_EVENT:
@@ -483,7 +492,7 @@ class WebAppManagerWindow:
     def guess_icon(self):
         url = self.get_url().lower()
         if url != "":
-            info = tldextract.extract(url)
+            info = TLD_EXTRACT(url)
             icon = None
             if info.domain is None or info.domain == "":
                 return
@@ -539,6 +548,6 @@ class WebAppManagerWindow:
 
 
 if __name__ == "__main__":
-    application = MyApplication("org.x.webapp-manager", Gio.ApplicationFlags.FLAGS_NONE)
+    application = MyApplication("io.github.LuckyToShine.yetiwebapps", Gio.ApplicationFlags.FLAGS_NONE)
     application.run()
 

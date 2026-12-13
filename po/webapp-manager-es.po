@@ -31,6 +31,10 @@ msgstr "Aplicación web"
 msgid "Web Apps"
 msgstr "Aplicaciones web"
 
+#: usr/lib/webapp-manager/webapp-manager.py
+msgid "Yeti Web Apps"
+msgstr "Aplicaciones web de Yeti"
+
 #: usr/lib/webapp-manager/webapp-manager.py:130
 msgid "Keyboard Shortcuts"
 msgstr "Atajos de teclado"

@@ -1,60 +1,59 @@
-# Webapp Manager
-![build](https://github.com/linuxmint/webapp-manager/actions/workflows/build.yml/badge.svg)
+# Aplicaciones web de Yeti (yetiwebapps)
 
-Run websites as if they were apps.
+Convierte sitios web en aplicaciones del menú de Yeti Linux: cada sitio abre en su propia ventana, con su icono y, si quieres, con un perfil de navegador aislado.
 
-FAQ
-===
+Es una adaptación para [Yeti Linux](https://luckytoshine.github.io/yetilinux/) (NixOS + KDE Plasma 6) de [Web App Manager](https://github.com/linuxmint/webapp-manager) de Linux Mint, versión 1.4.9. Todo el mérito del programa original es del equipo de Linux Mint. Licencia GPLv3 o posterior (ver `LICENSE`).
 
-How to go back without the navigation buttons?
-----------------------------------------------
+*English below.*
 
-Right-click an empty area of the Web page to show the context menu. In most browsers this menu contains navigation buttons.
+## Instalar en Yeti Linux
 
-How to open links in my main browser?
--------------------------------------
+En `configuration.nix`:
 
-For Firefox, all links are always opened within the WebApp, either directly or using a new tab.
-To open a link in your main browser, right-click anywhere, select `Copy link location` and paste the link in your main browser. 
+```nix
+environment.systemPackages = [ (import /ruta/a/yetiwebapps { inherit pkgs; }) ];
+```
 
-Chromium and Chrome WebApps open external links in the main browser.
+Compilar y probar sin instalar:
 
-How to use tabs in Firefox?
----------------------------
+```sh
+nix-build                              # -> ./result/bin/yetiwebapps
+./result/bin/yetiwebapps               # en español (predeterminado)
+LANGUAGE=en ./result/bin/yetiwebapps   # en inglés
+```
 
-Press <kbd>Ctrl</kbd>+<kbd>Tab</kbd> to cycle between opened tabs.
+Navegadores compatibles en Yeti: Firefox y Chromium (también Brave, LibreWolf, Falkon y otros si están instalados). El programa los busca en el `PATH`, no solo en `/usr/bin`.
 
-Press <kbd>Ctrl</kbd>+<kbd>T</kbd> to create a new tab.
+## Importante en las aulas
 
-Press <kbd>Ctrl</kbd>+<kbd>W</kbd> to close the current tab.
+Las aplicaciones web se guardan en la carpeta personal (`~/.local/share/applications` y `~/.local/share/ice`). La sesión `student` vive en RAM (tmpfs), así que **las aplicaciones web creadas por un alumno se borran al cerrar sesión**. Para que duren, créalas con una cuenta con carpeta personal persistente.
 
-Press <kbd>Ctrl</kbd> when clicking a link to open it in a new tab.
+La sugerencia de iconos funciona sin Internet: usa la lista de dominios incluida en el paquete. Descargar el favicon de un sitio sí necesita conexión.
 
-How to allow new windows to open in Firefox instead of new tabs?
-----------------------------------------------------------------
+## Preguntas frecuentes
 
-Press and release the <kbd>Alt</kbd> key to show the main menubar.
+- **¿Cómo vuelvo atrás sin botones de navegación?** Clic derecho en una zona vacía de la página: el menú contextual tiene Atrás y Adelante. También puedes activar la barra de navegación al crear la aplicación (solo Firefox).
+- **¿Cómo abro un enlace en mi navegador principal?** En Firefox los enlaces se abren dentro de la aplicación web; clic derecho, `Copiar enlace` y pégalo en el navegador. Chromium abre los enlaces externos en el navegador principal.
+- **¿Pestañas en Firefox?** <kbd>Ctrl</kbd>+<kbd>Tab</kbd> cambia de pestaña, <kbd>Ctrl</kbd>+<kbd>T</kbd> abre una, <kbd>Ctrl</kbd>+<kbd>W</kbd> la cierra.
+- **¿Extensiones (bloqueador de anuncios)?** Firefox: pulsa <kbd>Alt</kbd> y ve a `Herramientas > Complementos y temas`. Chromium: <kbd>Ctrl</kbd>+<kbd>N</kbd> y abre https://chrome.google.com/webstore/category/extensions.
 
-You can then reach the `Settings` from the `Edit` menu.
+---
 
-In the `General` settings tab, go to the `Tabs` section, uncheck `Open links in tabs instead of new windows`.
+# Yeti Web Apps (English)
 
-In the `Privacy & Security` section, go to `Permissions` and create an exception for your webapp's URL, by pressing the `Exceptions...` button next to it and then adding the respective URL to the list in the following pop-up window.
+Turns websites into Yeti Linux menu apps that open in their own window. A Yeti Linux (NixOS + KDE Plasma 6) adaptation of Linux Mint's [Web App Manager](https://github.com/linuxmint/webapp-manager) 1.4.9; credit for the original program goes to the Linux Mint team. GPLv3 or later.
 
-With this setting, new windows of the webapp will open instead of new tabs, e.g., if you follow links.
+- Build: `nix-build`, run `./result/bin/yetiwebapps`. Spanish is the default; run with `LANGUAGE=en` for English.
+- Install: add `(import /path/to/yetiwebapps { inherit pkgs; })` to `environment.systemPackages`.
+- Browsers are found through `PATH`, so NixOS installs (no `/usr/bin`) work.
+- Web apps live in `~/.local/share/applications` and `~/.local/share/ice`. The `student` home is tmpfs, so a student's web apps disappear at logout.
+- Icon guessing works offline (bundled public suffix list); downloading a favicon needs a connection.
 
-How to add extensions in Firefox (AdBlock etc.)?
-------------------------------------------------
+## Changes from upstream
 
-Press and release the <kbd>Alt</kbd> key to show the main menubar.
-
-You can then reach the `Add-Ons` from the `Tool` menu.
-
-How to add extensions in Chromium based browsers (AdBlock etc.)?
-----------------------------------------------------------------
-
-Press <kbd>Ctrl</kbd>+<kbd>N</kbd> to open a new window.
-
-Navigate to https://chrome.google.com/webstore/category/extensions
-
-Now add the extension.
+- Name, binary (`yetiwebapps`), application id `io.github.LuckyToShine.yetiwebapps`, About link, KDE Plasma 6 desktop file.
+- Browser detection through `PATH`; one entry per browser binary (`chromium` and `chromium-browser` count once).
+- Firefox profile template copied writable (the Nix store is read-only).
+- `tldextract` never goes online.
+- `get_webapps` about 2x faster (translated "Web App" string looked up once).
+- The internal GSettings schema id `org.x.webapp-manager`, gettext domain `webapp-manager` and icon name `webapp-manager` are kept, so upstream translations keep working.

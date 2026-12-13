@@ -47,6 +47,7 @@ locale.bindtextdomain(APP, LOCALE_DIR)
 gettext.bindtextdomain(APP, LOCALE_DIR)
 gettext.textdomain(APP)
 _ = gettext.gettext
+WEB_APP = _("Web App")  # gettext lookup is slow; translate once, not per desktop file
 
 # Constants
 ICE_DIR = os.path.expanduser("~/.local/share/ice")
@@ -109,7 +110,7 @@ class WebAppLauncher:
 
                 if "Comment=" in line:
                     self.desc = line.replace("Comment=", "")
-                    if self.desc == _("Web App"):
+                    if self.desc == WEB_APP:
                         self.desc = ""
                     continue
 
@@ -347,9 +348,9 @@ class WebAppManager:
                 exec_string += " {}".format(custom_parameters)
             exec_string += " \"" + url + "\"" + "'"
             # Create a Firefox profile
-            shutil.copytree('/usr/share/webapp-manager/firefox/profile', firefox_profile_path, dirs_exist_ok = True)
+            copy_firefox_profile(firefox_profile_path)
             if navbar:
-                shutil.copy('/usr/share/webapp-manager/firefox/userChrome-with-navbar.css',
+                shutil.copyfile('/usr/share/webapp-manager/firefox/userChrome-with-navbar.css',
                             os.path.join(firefox_profile_path, "chrome", "userChrome.css"))
         elif browser.browser_type == BROWSER_TYPE_LIBREWOLF_FLATPAK:
             # LibreWolf flatpak
@@ -366,9 +367,9 @@ class WebAppManager:
                 exec_string += " {}".format(custom_parameters)
             exec_string += " \"" + url + "\"" + "'"
             # Create a Firefox profile
-            shutil.copytree('/usr/share/webapp-manager/firefox/profile', firefox_profile_path, dirs_exist_ok = True)
+            copy_firefox_profile(firefox_profile_path)
             if navbar:
-                shutil.copy('/usr/share/webapp-manager/firefox/userChrome-with-navbar.css',
+                shutil.copyfile('/usr/share/webapp-manager/firefox/userChrome-with-navbar.css',
                             os.path.join(firefox_profile_path, "chrome", "userChrome.css"))
         elif browser.browser_type == BROWSER_TYPE_FLOORP_FLATPAK:
             # Floorp flatpak
@@ -385,9 +386,9 @@ class WebAppManager:
                 exec_string += " {}".format(custom_parameters)
             exec_string += " \"" + url + "\"" + "'"
             # Create a Firefox profile
-            shutil.copytree('/usr/share/webapp-manager/firefox/profile', firefox_profile_path, dirs_exist_ok = True)
+            copy_firefox_profile(firefox_profile_path)
             if navbar:
-                shutil.copy('/usr/share/webapp-manager/firefox/userChrome-with-navbar.css',
+                shutil.copyfile('/usr/share/webapp-manager/firefox/userChrome-with-navbar.css',
                             os.path.join(firefox_profile_path, "chrome", "userChrome.css"))
         elif browser.browser_type == BROWSER_TYPE_EPIPHANY:
             # Epiphany based
@@ -474,6 +475,13 @@ class WebAppManager:
 
         with open(path, 'w') as configfile:
             config.write(configfile, space_around_delimiters=False)
+
+def copy_firefox_profile(dst):
+    src = '/usr/share/webapp-manager/firefox/profile'
+    # The NixOS store is read-only: copy file contents only and make the copied dirs writable
+    shutil.copytree(src, dst, copy_function=shutil.copyfile, dirs_exist_ok=True)
+    for root, _dirs, _files in os.walk(src):
+        os.chmod(os.path.join(dst, os.path.relpath(root, src)), 0o700)
 
 def bool_to_string(boolean):
     if boolean:
